@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Navidad</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(160deg, #165B33, #0c361e);
+      color: #241914;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Fotos alrededor */
+    .fotos-alrededor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .foto-item {
+      position: fixed;
+      width: 175px;
+      height: 220px;
+      padding: 5px;
+      background: #fffaf0;
+      border: 2px solid #e3b857;
+      border-radius: 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .foto-item.visible {
+      opacity: 0.96;
+    }
+
+    .foto-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .pos-0 { top: 20px; left: 20px; transform: rotate(-5deg); }
+    .pos-1 { top: 20px; right: 20px; transform: rotate(5deg); }
+    .pos-2 { bottom: 20px; left: 20px; transform: rotate(4deg); }
+    .pos-3 { bottom: 20px; right: 20px; transform: rotate(-4deg); }
+
+    @media (max-width: 600px) {
+      .foto-item {
+        width: 115px;
+        height: 145px;
+      }
+      .pos-0 { top: 10px; left: 10px; }
+      .pos-1 { top: 10px; right: 10px; }
+      .pos-2 { bottom: 10px; left: 10px; }
+      .pos-3 { bottom: 10px; right: 10px; }
+    }
+
+    /* Contenedor central */
+    .contenedor {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    /* Sobre cerrado con forma real */
+    .sobre {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+      transition: transform 0.25s ease;
+    }
+
+    .sobre:hover {
+      transform: translateY(-3px);
+    }
+
+    .sobre svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .sello {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7df9c, #e3b857 65%, #a87c24);
+      color: #165B33;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      border: 2px solid #fff3cc;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .texto-sobre {
+      position: absolute;
+      bottom: 14%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 85%;
+      text-align: center;
+      font-size: 0.95rem;
+      color: #f7df9c;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+    }
+
+    /* Carta abierta */
+    .carta {
+      display: none;
+      width: 100%;
+      background: #fffaf0;
+      border: 3px solid #e3b857;
+      border-radius: 14px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .carta.visible {
+      display: block;
+    }
+
+    .titulo-navidad {
+      color: #b51c27;
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+    }
+
+    .parrafo {
+      font-size: 1.03rem;
+      line-height: 1.58;
+      margin-bottom: 14px;
+    }
+
+    .firma {
+      margin-top: 10px;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .firma span {
+      display: block;
+      font-style: normal;
+      font-weight: bold;
+      color: #165B33;
+      margin-top: 2px;
+    }
+
+    .btn-cerrar {
+      display: none;
+      background: #165B33;
+      color: #f7df9c;
+      border: 1px solid #e3b857;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn-cerrar.visible {
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="fotos-alrededor" id="fotosAlrededor"></div>
+
+  <div class="contenedor">
+    <div class="sobre" id="sobre" role="button" tabindex="0" aria-label="Abrir carta navideña">
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <defs>
+          <linearGradient id="cuerpoSobre" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c42833" />
+            <stop offset="100%" stop-color="#8b151e" />
+          </linearGradient>
+          <linearGradient id="solapaSup" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b5222c" />
+            <stop offset="100%" stop-color="#941821" />
+          </linearGradient>
+        </defs>
+
+        <!-- Base del sobre -->
+        <rect x="6" y="6" width="388" height="288" rx="16" fill="url(#cuerpoSobre)" stroke="#e3b857" stroke-width="4" />
+
+        <!-- Solapas laterales e inferior -->
+        <polygon points="8,8 205,152 8,292" fill="#7c121a" opacity="0.65" />
+        <polygon points="392,8 195,152 392,292" fill="#7c121a" opacity="0.65" />
+        <polygon points="8,292 200,142 392,292" fill="#9b1923" stroke="#e3b857" stroke-width="2" />
+
+        <!-- Solapa superior cerrada -->
+        <polygon points="8,8 392,8 200,164" fill="url(#solapaSup)" stroke="#e3b857" stroke-width="3" stroke-linejoin="round" />
+      </svg>
+
+      <div class="sello">✦</div>
+      <div class="texto-sobre">Toca para abrir tu carta</div>
+    </div>
+
+    <div class="carta" id="carta">
+      <h1 class="titulo-navidad">¡Feliz navidad mi amor!</h1>
+
+      <p class="parrafo">
+        Gracias por permitirme formar parte de tu año y de tu vida, gracias por cada uno de tus abrazos, tus besos, por tu amor y por tu apoyo en cada momento de este año.
+      </p>
+
+      <p class="parrafo">
+        Deseo que todos nuestros sueños y planes de amor se cumplan.
+      </p>
+
+      <p class="parrafo">
+        Te amo muchísimo y quiero decirte que aún a la distancia, mi mejor regalo de navidad eres tú.
+      </p>
+
+      <p class="firma">
+        Con amor,
+        <span>Camila</span>
+      </p>
+    </div>
+
+    <button class="btn-cerrar" id="btnCerrar" type="button">Volver a cerrar</button>
+  </div>
+
+  <script>
+    // Pon aquí los nombres de tus fotos (en la misma carpeta que tarjeta.html):
+    const FOTOS_ALREDEDOR = [
+      "foto1.jpeg",
+      "foto2.jpeg",
+      "foto3.jpeg",
+      "foto4.jpeg",
+      "foto5.jpeg",
+      "foto6.jpeg",
+      "foto7.jpeg",
+      "foto8.jpeg",
+      "foto9.jpeg",
+      "foto10.jpeg",
+      "foto11.jpeg",
+      "foto12.jpeg",
+      "foto13.jpeg",
+      "foto14.jpeg",
+      "foto15.jpeg",
+      "foto16.jpeg"
+    ];
+
+    const INTERVALO_MS = 1200;
+
+    const sobre = document.getElementById("sobre");
+    const carta = document.getElementById("carta");
+    const btnCerrar = document.getElementById("btnCerrar");
+    const contenedorFotos = document.getElementById("fotosAlrededor");
+
+    function abrirCarta() {
+      sobre.style.display = "none";
+      carta.classList.add("visible");
+      btnCerrar.classList.add("visible");
+    }
+
+    sobre.addEventListener("click", abrirCarta);
+    sobre.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        abrirCarta();
+      }
+    });
+
+    btnCerrar.addEventListener("click", function () {
+      carta.classList.remove("visible");
+      btnCerrar.classList.remove("visible");
+      sobre.style.display = "block";
+    });
+
+    if (FOTOS_ALREDEDOR.length > 0) {
+      const elementos = FOTOS_ALREDEDOR.map(function (ruta, i) {
+        const div = document.createElement("div");
+        div.className = "foto-item pos-" + (i % 4);
+
+        const img = document.createElement("img");
+        img.src = ruta;
+        img.alt = "";
+        img.onerror = function () {
+          div.style.display = "none";
+        };
+
+        div.appendChild(img);
+        contenedorFotos.appendChild(div);
+        return div;
+      });
+
+      let actual = 0;
+      elementos[0].classList.add("visible");
+
+      if (elementos.length > 1) {
+        setInterval(function () {
+          elementos[actual].classList.remove("visible");
+          actual = (actual + 1) % elementos.length;
+          elementos[actual].classList.add("visible");
+        }, INTERVALO_MS);
+      }
+    }
+  </script>
+</body>
+</html>
